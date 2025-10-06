@@ -1,0 +1,15 @@
+# Ignore build artifacts
+/target
+backend/target
+
+# Ignore Cargo.lock if the project is a library
+Cargo.lock
+
+# Ignore IDE/editor specific files
+.idea/
+.vscode/
+*.iml
+
+# Ignore OS generated files
+.DS_Store
+Thumbs.db
