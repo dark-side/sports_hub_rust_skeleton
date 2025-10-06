@@ -16,3 +16,6 @@ docker-compose.yml
 # Ignore OS generated files
 .DS_Store
 Thumbs.db
+
+# Ignore Axum-specific build artifacts
+axum_build/

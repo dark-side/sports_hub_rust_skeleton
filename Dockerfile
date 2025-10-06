@@ -19,5 +19,8 @@ RUN apk add --no-cache musl-dev gcc
 # Build the Rust application
 RUN cargo build --release
 
+# Expose port 3002 for the REST server
+EXPOSE 3002
+
 # Set the entrypoint to the built executable
 CMD ["./target/release/backend"]
