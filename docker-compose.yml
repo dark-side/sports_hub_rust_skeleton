@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   rust-db:
     image: postgres:alpine
@@ -10,18 +8,27 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sportsdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
-  test-db:
-    image: postgres:alpine
-    container_name: test-db
+  rust-db-migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rust-db-migrate
     env_file:
       - .env
-    environment:
-      - POSTGRES_DB=testdb
-    ports:
-      - "5433:5432"
-    restart: unless-stopped
+    depends_on:
+      rust-db:
+        condition: service_healthy
+    command: ["sqlx", "migrate", "run", "--database-url", "$DATABASE_URL"]
+    working_dir: /app
+    restart: "no"
 
   rust-backend:
     build:
@@ -33,19 +40,11 @@ services:
     ports:
       - "3002:3002"
     depends_on:
-      - rust-db
-      - test-db
-    command: >
-      sh -c "
-        echo 'Waiting for databases to be ready...' &&
-        sleep 5 &&
-        echo 'Running migrations for main database...' &&
-        sqlx migrate run --database-url $$DATABASE_URL &&
-        echo 'Running migrations for test database...' &&
-        sqlx migrate run --database-url postgres://$${POSTGRES_USER}:$${POSTGRES_PASSWORD}@test-db:5432/testdb &&
-        echo 'Migrations complete. Starting backend...' &&
-        ./target/release/backend
-      "
+      rust-db:
+        condition: service_healthy
+      rust-db-migrate:
+        condition: service_completed_successfully
+    command: ./target/release/backend
     restart: unless-stopped
 
 volumes:

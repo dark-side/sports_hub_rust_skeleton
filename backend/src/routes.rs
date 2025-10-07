@@ -1,49 +1,121 @@
-use axum::{extract::{Path, State}, routing::{get, post, put, delete}, Json, Router};
-use std::collections::HashMap;
+use axum::{
+    extract::{Path, State}, 
+    routing::{get, post, put, delete}, 
+    Json, Router,
+};
 use std::sync::Arc;
-use crate::{create_user, delete_user, get_user, update_user, database::Database};
+use tower::ServiceBuilder;
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
+
+use crate::{
+    auth::Auth,
+    database::Database,
+    handlers::{auth as auth_handlers, articles as article_handlers},
+};
+
+// App state containing both database and auth
+#[derive(Clone)]
+pub struct AppState {
+    pub db: Arc<Database>,
+    pub auth: Arc<Auth>,
+}
 
 // Define the routes for the application
 pub fn create_routes(db: Arc<Database>) -> Router {
+    // Create auth instance (in production, get JWT_SECRET from environment)
+    let jwt_secret = std::env::var("JWT_SECRET").unwrap_or_else(|_| "your-secret-key".to_string());
+    let auth = Arc::new(Auth::new(jwt_secret));
+    
+    let app_state = AppState { db, auth };
+
     Router::new()
-        .route("/users", post(create_user_handler))
-        .route("/users/{id}", get(get_user_handler))
-        .route("/users/{id}", put(update_user_handler))
-        .route("/users/{id}", delete(delete_user_handler))
-        .with_state(db)
+        // Health check endpoint
+        .route("/health", get(health_check_handler))
+        
+        // Authentication routes
+        .route("/users", post(register_handler))
+        .route("/api/auth/sign_in", post(sign_in_handler))
+        .route("/api/auth/sign_out", delete(sign_out_handler))
+        
+        // Article routes
+        .route("/api/articles", get(get_all_articles_handler))
+        .route("/api/articles", post(create_article_handler))
+        .route("/api/articles/{id}", get(get_article_by_id_handler))
+        .route("/api/articles/{id}", put(update_article_handler))
+        
+        // Add middleware
+        .layer(
+            ServiceBuilder::new()
+                .layer(TraceLayer::new_for_http())
+                .layer(CorsLayer::permissive())
+        )
+        .with_state(app_state)
 }
 
-#[axum::debug_handler]
-async fn create_user_handler(State(db): State<Arc<Database>>, Json(payload): Json<HashMap<String, String>>) -> Result<Json<HashMap<String, String>>, String> {
-    let username = payload.get("username").ok_or("Missing username")?;
-    let email = payload.get("email").ok_or("Missing email")?;
-    let user_id = create_user(&db, username, email).await.map_err(|e| e.to_string())?;
-    let mut response = HashMap::new();
-    response.insert("id".to_string(), user_id.to_string());
-    Ok(Json(response))
-}
-
-#[axum::debug_handler]
-async fn get_user_handler(State(db): State<Arc<Database>>, Path(user_id): Path<i32>) -> Result<Json<HashMap<String, String>>, String> {
-    if let Some((id, username, email)) = get_user(&db, user_id).await.map_err(|e| e.to_string())? {
-        let mut response = HashMap::new();
-        response.insert("id".to_string(), id.to_string());
-        response.insert("name".to_string(), username);
-        response.insert("email".to_string(), email);
-        Ok(Json(response))
-    } else {
-        Err("User not found".to_string())
+// Health check handler
+async fn health_check_handler(
+    State(app_state): State<AppState>,
+) -> Result<Json<serde_json::Value>, crate::errors::AppError> {
+    // Try a simple database query using runtime query
+    match sqlx::query("SELECT 1 as test")
+        .fetch_one(&app_state.db.pool)
+        .await 
+    {
+        Ok(_) => Ok(Json(serde_json::json!({"status": "healthy", "database": "connected"}))),
+        Err(e) => {
+            eprintln!("Database error: {:?}", e);
+            Ok(Json(serde_json::json!({"status": "unhealthy", "database": "disconnected", "error": e.to_string()})))
+        }
     }
 }
 
-#[axum::debug_handler]
-async fn update_user_handler(State(db): State<Arc<Database>>, Path(user_id): Path<i32>, Json(payload): Json<HashMap<String, String>>) -> Result<(), String> {
-    let username = payload.get("username").ok_or("Missing username")?;
-    let email = payload.get("email").ok_or("Missing email")?;
-    update_user(&db, user_id, username, email).await.map_err(|e| e.to_string())
+// Authentication handlers
+async fn register_handler(
+    State(app_state): State<AppState>,
+    Json(payload): Json<crate::models::UserRegistrationRequest>,
+) -> Result<Json<crate::models::UserRegistrationResponse>, crate::errors::AppError> {
+    auth_handlers::register(State(app_state.db), State(app_state.auth), Json(payload)).await
 }
 
-#[axum::debug_handler]
-async fn delete_user_handler(State(db): State<Arc<Database>>, Path(user_id): Path<i32>) -> Result<(), String> {
-    delete_user(&db, user_id).await.map_err(|e| e.to_string())
+async fn sign_in_handler(
+    State(app_state): State<AppState>,
+    Json(payload): Json<crate::models::UserSignInRequest>,
+) -> Result<Json<crate::models::UserSignInResponse>, crate::errors::AppError> {
+    auth_handlers::sign_in(State(app_state.db), State(app_state.auth), Json(payload)).await
+}
+
+async fn sign_out_handler(
+    State(app_state): State<AppState>,
+    Json(payload): Json<crate::models::UserSignOutRequest>,
+) -> Result<Json<crate::models::UserSignOutResponse>, crate::errors::AppError> {
+    auth_handlers::sign_out(State(app_state.db), State(app_state.auth), Json(payload)).await
+}
+
+// Article handlers
+async fn get_all_articles_handler(
+    State(app_state): State<AppState>,
+) -> Result<Json<Vec<crate::models::ArticleResponse>>, crate::errors::AppError> {
+    article_handlers::get_all_articles(State(app_state.db)).await
+}
+
+async fn get_article_by_id_handler(
+    State(app_state): State<AppState>,
+    Path(id): Path<i32>,
+) -> Result<Json<crate::models::ArticleResponse>, crate::errors::AppError> {
+    article_handlers::get_article_by_id(State(app_state.db), Path(id)).await
+}
+
+async fn create_article_handler(
+    State(app_state): State<AppState>,
+    Json(payload): Json<crate::models::CreateArticleRequest>,
+) -> Result<Json<crate::models::ArticleResponse>, crate::errors::AppError> {
+    article_handlers::create_article(State(app_state.db), Json(payload)).await
+}
+
+async fn update_article_handler(
+    State(app_state): State<AppState>,
+    Path(id): Path<i32>,
+    Json(payload): Json<crate::models::UpdateArticleRequest>,
+) -> Result<Json<crate::models::ArticleResponse>, crate::errors::AppError> {
+    article_handlers::update_article(State(app_state.db), Path(id), Json(payload)).await
 }
