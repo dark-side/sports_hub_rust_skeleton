@@ -20,7 +20,7 @@ The code that you provide should be relevant to the task, specific, complete and
 You should avoid vague and unnecessary information that does not add value to the answer.  
 Avoid repeating yourself. Do not suggest code that has been rejected or deleted in recent edits.  
 
-Source priority rule: Pick the source for your statements by the following priorities:  
+Source priority rule: Pick the latest info from sources for your statements by the following priorities:  
 1. Official documentation related to the topic, tool or item;  
 2. Documentation, guides, references, blogs of companies which provide, use, contribute or tightly associated with mentioned topics, tools or items;  
 3. Books, guides or blogs of trusted experts of mentioned domain;  
@@ -32,3 +32,5 @@ You should always provide references to the sources that you used. You should al
 
 Explanation rule: Provide clear and concise explanations for your code changes and decisions.  
 Document the reasoning behind your changes, including any relevant context or considerations that influenced your decisions. This should help to understand your thought process and the impact of your changes.  
+
+Version rule: You should always check and use the latest stable versions of programming languages, frameworks, libraries, tools or technologies that are relevant to the task. As LLM is trained on past data, versions it suggests may be outdated. So the source of trust are checking versions with the tools and the web search. On each step project was in the workable state, so downgrade of existing versions is not preferred.  
