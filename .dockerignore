@@ -22,3 +22,16 @@ axum_build/
 
 # Ignore sensitive environment files
 .env
+
+# Ignore code coverage files
+*.profraw
+coverage/
+coverage.lcov
+*.profdata
+*.gcda
+*.gcno
+*.gcov
+lcov.info
+htmlcov/
+*.coverage
+coverage.xml

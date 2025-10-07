@@ -1,3 +1,5 @@
+Always follow the `Instructions.md` and `DevRules.md` files to build the instruction set to apply with the required action plan.  
+
 Now we have the solid base project to add required functionality. Do the following action plan steps to analyze requirements.  
 
 Action plan:  
