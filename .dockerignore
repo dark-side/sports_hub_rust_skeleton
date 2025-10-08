@@ -23,6 +23,11 @@ axum_build/
 # Ignore sensitive environment files
 .env
 
+# Ignore testing output files
+postman-results.json
+newman-results.json
+*.postman_test_run.json
+
 # Ignore code coverage files
 *.profraw
 coverage/

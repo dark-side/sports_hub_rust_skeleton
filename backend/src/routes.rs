@@ -23,7 +23,7 @@ pub struct AppState {
 // Define the routes for the application
 pub fn create_routes(db: Arc<Database>) -> Router {
     // Create auth instance (in production, get JWT_SECRET from environment)
-    let jwt_secret = std::env::var("JWT_SECRET").unwrap_or_else(|_| "your-secret-key".to_string());
+    let jwt_secret = std::env::var("JWT_SECRET").expect("JWT_SECRET environment variable must be set");
     let auth = Arc::new(Auth::new(jwt_secret));
     
     let app_state = AppState { db, auth };
@@ -63,7 +63,7 @@ async fn health_check_handler(
     {
         Ok(_) => Ok(Json(serde_json::json!({"status": "healthy", "database": "connected"}))),
         Err(e) => {
-            eprintln!("Database error: {:?}", e);
+            tracing::error!("Database error: {e:?}");
             Ok(Json(serde_json::json!({"status": "unhealthy", "database": "disconnected", "error": e.to_string()})))
         }
     }

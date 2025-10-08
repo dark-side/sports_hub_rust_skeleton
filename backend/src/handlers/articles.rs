@@ -5,7 +5,7 @@ use validator::Validate;
 use crate::{
     database::Database,
     errors::{AppError, Result},
-    models::*,
+    models::{ArticleResponse, CreateArticleRequest, UpdateArticleRequest},
 };
 
 pub async fn get_all_articles(

@@ -3,7 +3,7 @@ use tracing::{warn, info};
 use chrono::{Utc, NaiveDateTime};
 
 use crate::{
-    models::*,
+    models::{User, Article, Comment, ActiveStorageBlob, ActiveStorageAttachment, Like},
     errors::Result,
 };
 
@@ -134,10 +134,10 @@ impl Database {
 
     // Comment methods
     pub async fn get_comments_for_article(&self, article_id: i32) -> Result<Vec<Comment>> {
-        let comments = query_as::<_, Comment>(
-            "SELECT * FROM comments WHERE article_id = $1 ORDER BY created_at ASC"
+        let comments = sqlx::query_as::<_, Comment>(
+            "SELECT id, content, article_id, created_at, updated_at FROM comments WHERE article_id = $1"
         )
-        .bind(article_id as i64)
+        .bind(i64::from(article_id))
         .fetch_all(&self.pool)
         .await?;
         
@@ -146,7 +146,7 @@ impl Database {
 
     pub async fn get_comments_content_for_article(&self, article_id: i32) -> Result<Vec<String>> {
         let rows = query("SELECT content FROM comments WHERE article_id = $1 ORDER BY created_at ASC")
-            .bind(article_id as i64)
+            .bind(i64::from(article_id))
             .fetch_all(&self.pool)
             .await?;
         
@@ -160,7 +160,7 @@ impl Database {
 
     pub async fn get_comments_count_for_article(&self, article_id: i32) -> Result<i64> {
         let row = query("SELECT COUNT(*) as count FROM comments WHERE article_id = $1")
-            .bind(article_id as i64)
+            .bind(i64::from(article_id))
             .fetch_one(&self.pool)
             .await?;
         
@@ -173,7 +173,7 @@ impl Database {
             "SELECT COALESCE(SUM(likes), 0) as total_likes, COALESCE(SUM(dislikes), 0) as total_dislikes 
              FROM likes WHERE likeable_type = 'Article' AND likeable_id = $1"
         )
-        .bind(article_id as i64)
+        .bind(i64::from(article_id))
         .fetch_optional(&self.pool)
         .await?;
         
@@ -181,6 +181,7 @@ impl Database {
             Some(row) => {
                 let likes: i64 = row.get("total_likes");
                 let dislikes: i64 = row.get("total_dislikes");
+                #[allow(clippy::cast_possible_truncation)]
                 Ok((likes as i32, dislikes as i32))
             }
             None => Ok((0, 0))
@@ -238,7 +239,7 @@ impl Database {
              JOIN active_storage_blobs b ON a.blob_id = b.id 
              WHERE a.record_type = 'Article' AND a.record_id = $1 AND a.name = $2"
         )
-        .bind(article_id as i64)
+        .bind(i64::from(article_id))
         .bind(name)
         .fetch_optional(&self.pool)
         .await?;
@@ -275,7 +276,7 @@ impl Database {
     pub async fn get_image_url_for_article(&self, article_id: i32) -> Result<Option<String>> {
         if let Some((_, blob)) = self.get_attachment_for_article(article_id, "image").await? {
             // Generate URL similar to Rails Active Storage format
-            let base_url = std::env::var("BASE_URL").unwrap_or_else(|_| "http://127.0.0.1:3002".to_string());
+            let base_url = std::env::var("BASE_URL").expect("BASE_URL environment variable must be set");
             let url = format!("{}/rails/active_storage/blobs/redirect/{}/{}", 
                             base_url, blob.key, blob.filename);
             Ok(Some(url))

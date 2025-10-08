@@ -64,7 +64,7 @@ async fn test_like_database_operations() {
     let db = Database::new(&database_url).await.unwrap();
 
     // First create an article to like
-    let test_title = format!("Like Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Like Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for like testing"),
@@ -102,7 +102,7 @@ async fn test_dislike_database_operations() {
     let db = Database::new(&database_url).await.unwrap();
 
     // Create an article to dislike
-    let test_title = format!("Dislike Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Dislike Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for dislike testing"),
@@ -131,7 +131,7 @@ async fn test_like_update_operations() {
     let db = Database::new(&database_url).await.unwrap();
 
     // Create an article
-    let test_title = format!("Like Update Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Like Update Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for like update testing"),
@@ -162,7 +162,7 @@ async fn test_like_delete_operations() {
     let db = Database::new(&database_url).await.unwrap();
 
     // Create an article
-    let test_title = format!("Like Delete Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Like Delete Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for like delete testing"),
@@ -196,7 +196,7 @@ async fn test_like_aggregation_in_articles() {
     let app = create_routes(Arc::new(db));
 
     // Create an article
-    let unique_title = format!("Like Aggregation Test Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("Like Aggregation Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_body = json!({
         "title": unique_title,
         "short_description": "Article for like aggregation testing",

@@ -23,6 +23,7 @@ pub struct Auth {
 }
 
 impl Auth {
+    #[must_use]
     pub fn new(jwt_secret: String) -> Self {
         Self { jwt_secret }
     }
@@ -34,7 +35,9 @@ impl Auth {
 
         let claims = Claims {
             sub: user_email.to_string(),
+            #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
             exp: exp.timestamp() as usize,
+            #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
             iat: now.timestamp() as usize,
             jti,
         };
