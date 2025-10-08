@@ -59,11 +59,32 @@ Run `docker ps` and copy the `backend` application container ID. Then, connect t
 ```sh
 docker exec -ti <CONTAINER ID> /bin/bash
 ```
+or just use the container name, e.g.:
+```sh
+docker exec -ti rust-backend /bin/bash
+```
 
 ### Accessing the Application
 To access the application in a browser locally, open the following URL:
 - Mac, Linux - `http://localhost:3000/`
 - Windows - `http://127.0.0.1:3000/`
+
+### Testing the Application
+
+To run the tests, make sure you are in the `sports_hub_rust_skeleton/backend` directory and execute:
+
+```sh
+cargo test
+```
+
+Additionally, you can test the API endpoints using provided 'curl'-based script [API_Testing_Guide.md](https://github.com/dark-side/sports_hub_rust_skeleton/blob/main/backend/scripts/API_Testing_Guide.md) or with [Postman](https://github.com/dark-side/sports_hub_rust_skeleton/blob/main/backend/postman/README.md).
+
+### Stopping the Application
+To stop the application and remove the containers, run:
+
+```sh
+docker compose down
+```
 
 ## License
 
