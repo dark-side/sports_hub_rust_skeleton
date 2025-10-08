@@ -39,7 +39,7 @@ Task7 was aimed to do refactoring and quality improvement of the project.
 
 The final Task8 was to add existing front-end project into the Docker Compose setup to have complete application running.
 
-After each task Agent was obliged to generate NoteX.md documentation file with all details of implementation, validation and test results, and next steps suggestions. It is history of changes, and it reminds ~~Retrieval-~~Augmented Generation approach to improve next steps quality.
+After each task Agent was obliged to generate NoteX.md documentation file with all details of implementation, validation and test results, and next steps suggestions. It is history of changes, and it reminds ~~Retrieval~~-Augmented Generation approach to improve next steps quality.
 
 ## Conclusion  
 Vibecoding can be successful with certain approaches. As is not formalized, it requires proper methodology and toolset.
