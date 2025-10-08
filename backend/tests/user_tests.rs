@@ -19,7 +19,7 @@ async fn test_user_creation_through_auth() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_email = format!("modern_user_{}@example.com", Utc::now().naive_utc().timestamp());
+    let test_email = format!("modern_user_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let test_password = "hashed_password_123";
 
     // Test modern user creation with auth
@@ -42,7 +42,7 @@ async fn test_user_retrieval_by_email() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_email = format!("retrieval_test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let test_email = format!("retrieval_test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let test_password = "test_password_123";
 
     // Create user
@@ -67,7 +67,7 @@ async fn test_user_retrieval_by_id() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_email = format!("id_test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let test_email = format!("id_test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let test_password = "test_password_123";
 
     // Create user
@@ -96,7 +96,7 @@ async fn test_modern_user_registration_api() {
     let db = Database::new(&database_url).await.unwrap();
     let app = create_routes(Arc::new(db));
 
-    let unique_email = format!("api_test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let unique_email = format!("api_test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let request_body = serde_json::json!({
         "user": {
             "email": unique_email,
@@ -148,7 +148,7 @@ async fn test_invalid_route_handling() {
 
 // Helper function for creating authenticated users in tests
 async fn create_authenticated_user(db: &Database) -> Result<backend::models::User, Box<dyn std::error::Error>> {
-    let unique_email = format!("helper_user_{}@example.com", Utc::now().naive_utc().timestamp());
+    let unique_email = format!("helper_user_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let test_password = "helper_password_123";
     
     let user = db.create_user_with_auth(&unique_email, test_password).await?;

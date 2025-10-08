@@ -64,7 +64,7 @@ async fn test_article_crud_database_operations() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_title = format!("Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let test_description = "This is a test article";
 
     // Test article creation
@@ -99,7 +99,7 @@ async fn test_article_likes_database_operations() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_title = format!("Likes Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Likes Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     
     // Create an article
     let article = db.create_article(
@@ -125,7 +125,7 @@ async fn test_article_comments_database_operations() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_title = format!("Comments Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Comments Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     
     // Create an article
     let article = db.create_article(
@@ -175,7 +175,7 @@ async fn test_article_creation_api() {
     let db = Database::new(&database_url).await.unwrap();
     let app = create_routes(Arc::new(db));
 
-    let unique_title = format!("API Test Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("API Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let request_body = json!({
         "title": unique_title,
         "short_description": "A test article via API",
@@ -206,7 +206,7 @@ async fn test_article_retrieval_api() {
     let app = create_routes(Arc::new(db));
 
     // First create an article
-    let unique_title = format!("Retrieval Test Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("Retrieval Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_body = json!({
         "title": unique_title,
         "short_description": "Article for retrieval testing",

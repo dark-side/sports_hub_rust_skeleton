@@ -6,7 +6,7 @@ use crate::{
     auth::Auth,
     database::Database,
     errors::{AppError, Result},
-    models::*,
+    models::{UserRegistrationRequest, UserRegistrationResponse, UserSignInRequest, UserSignInResponse, UserSignOutRequest, UserSignOutResponse},
 };
 
 pub async fn register(
@@ -14,6 +14,8 @@ pub async fn register(
     State(auth): State<Arc<Auth>>,
     Json(payload): Json<UserRegistrationRequest>,
 ) -> Result<Json<UserRegistrationResponse>> {
+    tracing::info!("User registration attempt for email: {}", payload.user.email);
+    
     // Validate request
     payload.validate().map_err(|e| AppError::Validation(e.to_string()))?;
     payload.user.validate_passwords().map_err(|e| AppError::Validation(e.to_string()))?;
@@ -22,6 +24,7 @@ pub async fn register(
 
     // Check if user already exists
     if db.get_user_by_email(&user_data.email).await?.is_some() {
+        tracing::warn!("Registration failed: User with email {} already exists", user_data.email);
         return Err(AppError::Conflict("User with this email already exists".to_string()));
     }
 
@@ -30,6 +33,8 @@ pub async fn register(
 
     // Create user
     let user = db.create_user_with_auth(&user_data.email, &encrypted_password).await?;
+    
+    tracing::info!("User registration successful for email: {}", user.email);
 
     Ok(Json(UserRegistrationResponse {
         id: user.id,

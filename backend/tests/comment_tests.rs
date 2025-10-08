@@ -55,7 +55,7 @@ async fn test_comment_database_operations() {
     let db = Database::new(&database_url).await.unwrap();
 
     // First create an article to comment on
-    let test_title = format!("Comment Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Comment Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for comment testing"),
@@ -63,7 +63,7 @@ async fn test_comment_database_operations() {
     ).await.unwrap();
 
     // Test comment creation
-    let test_content = format!("Test comment {}", Utc::now().naive_utc().timestamp());
+    let test_content = format!("Test comment {}", Utc::now().naive_utc().and_utc().timestamp());
     let comment = db.create_comment(Some(&test_content), article.id as i64).await;
     assert!(comment.is_ok(), "Failed to create comment");
 
@@ -91,7 +91,7 @@ async fn test_multiple_comments_for_article() {
     let db = Database::new(&database_url).await.unwrap();
 
     // Create an article
-    let test_title = format!("Multi Comment Test Article {}", Utc::now().naive_utc().timestamp());
+    let test_title = format!("Multi Comment Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let article = db.create_article(
         Some(&test_title),
         Some("Article for multiple comment testing"),
@@ -99,8 +99,8 @@ async fn test_multiple_comments_for_article() {
     ).await.unwrap();
 
     // Create multiple comments
-    let comment1_content = format!("First comment {}", Utc::now().naive_utc().timestamp());
-    let comment2_content = format!("Second comment {}", Utc::now().naive_utc().timestamp());
+    let comment1_content = format!("First comment {}", Utc::now().naive_utc().and_utc().timestamp());
+    let comment2_content = format!("Second comment {}", Utc::now().naive_utc().and_utc().timestamp());
     
     let _comment1 = db.create_comment(Some(&comment1_content), article.id as i64).await.unwrap();
     let _comment2 = db.create_comment(Some(&comment2_content), article.id as i64).await.unwrap();
@@ -132,7 +132,7 @@ async fn test_comment_api_integration() {
     let app = create_routes(Arc::new(db));
 
     // First create an article via API
-    let unique_title = format!("Comment API Test Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("Comment API Test Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_article_body = json!({
         "title": unique_title,
         "short_description": "Article for comment API testing",
@@ -166,7 +166,7 @@ async fn test_article_with_comments_via_api() {
     let app = create_routes(Arc::new(db));
 
     // Create an article
-    let unique_title = format!("Article With Comments {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("Article With Comments {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_body = json!({
         "title": unique_title,
         "short_description": "Article with comments",

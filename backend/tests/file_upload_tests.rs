@@ -73,7 +73,7 @@ async fn test_blob_creation_and_retrieval() {
     let db = Database::new(&database_url).await.unwrap();
 
     // Create a blob
-    let test_key = format!("test-key-{}", Utc::now().naive_utc().timestamp());
+    let test_key = format!("test-key-{}", Utc::now().naive_utc().and_utc().timestamp());
     let blob = db.create_blob(
         &test_key,
         "test.jpg",
@@ -119,7 +119,7 @@ async fn test_attachment_creation_and_retrieval() {
     ).await.unwrap();
 
     let blob = db.create_blob(
-        &format!("attachment-key-{}", Utc::now().naive_utc().timestamp()),
+        &format!("attachment-key-{}", Utc::now().naive_utc().and_utc().timestamp()),
         "attachment.jpg",
         Some("image/jpeg"),
         "local",
@@ -164,7 +164,7 @@ async fn test_attachment_with_blob_retrieval() {
 
     // Create a blob
     let blob = db.create_blob(
-        &format!("full-test-key-{}", Utc::now().naive_utc().timestamp()),
+        &format!("full-test-key-{}", Utc::now().naive_utc().and_utc().timestamp()),
         "full-test.jpg",
         Some("image/jpeg"),
         "local",
@@ -208,7 +208,7 @@ async fn test_image_url_generation() {
     ).await.unwrap();
 
     let blob = db.create_blob(
-        &format!("url-test-key-{}", Utc::now().naive_utc().timestamp()),
+        &format!("url-test-key-{}", Utc::now().naive_utc().and_utc().timestamp()),
         "url-test.jpg",
         Some("image/jpeg"),
         "local",
@@ -248,7 +248,7 @@ async fn test_file_upload_integration_concept() {
     let app = create_routes(Arc::new(db));
 
     // Test that we can create an article (prerequisite for file uploads)
-    let unique_title = format!("File Upload Integration Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("File Upload Integration Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_body = json!({
         "title": unique_title,
         "short_description": "Article for file upload integration",
@@ -282,7 +282,7 @@ async fn test_article_with_image_url_in_response() {
     let app = create_routes(Arc::new(db));
 
     // Create an article
-    let unique_title = format!("Image URL Response Article {}", Utc::now().naive_utc().timestamp());
+    let unique_title = format!("Image URL Response Article {}", Utc::now().naive_utc().and_utc().timestamp());
     let create_body = json!({
         "title": unique_title,
         "short_description": "Article with image URL",
@@ -335,7 +335,7 @@ async fn test_complete_file_storage_workflow() {
 
     // Step 2: Create a blob (represents uploaded file)
     let blob = db.create_blob(
-        &format!("workflow-key-{}", Utc::now().naive_utc().timestamp()),
+        &format!("workflow-key-{}", Utc::now().naive_utc().and_utc().timestamp()),
         "workflow-test.jpg",
         Some("image/jpeg"),
         "local",

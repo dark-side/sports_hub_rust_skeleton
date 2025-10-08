@@ -83,7 +83,7 @@ async fn test_user_auth_database_operations() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_email = format!("test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let test_email = format!("test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let test_password = "hashed_password_123";
 
     // Test user creation with auth
@@ -110,7 +110,7 @@ async fn test_jwt_blacklist_database_operations() {
     let database_url = std::env::var("DATABASE_URL").unwrap();
     let db = Database::new(&database_url).await.unwrap();
 
-    let test_jti = format!("test_jti_{}", Utc::now().naive_utc().timestamp());
+    let test_jti = format!("test_jti_{}", Utc::now().naive_utc().and_utc().timestamp());
     let exp_time = Utc::now().naive_utc();
 
     // Test token blacklisting
@@ -140,7 +140,7 @@ async fn test_user_registration_api() {
     let db = Database::new(&database_url).await.unwrap();
     let app = create_routes(Arc::new(db));
 
-    let unique_email = format!("test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let unique_email = format!("test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let request_body = json!({
         "user": {
             "email": unique_email,
@@ -179,7 +179,7 @@ async fn test_user_sign_in_api() {
     let app = create_routes(Arc::new(db));
 
     // First register a user
-    let unique_email = format!("signin_test_{}@example.com", Utc::now().naive_utc().timestamp());
+    let unique_email = format!("signin_test_{}@example.com", Utc::now().naive_utc().and_utc().timestamp());
     let register_body = json!({
         "user": {
             "email": unique_email,
