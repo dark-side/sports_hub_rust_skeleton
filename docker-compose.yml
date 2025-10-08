@@ -47,5 +47,18 @@ services:
     command: ./target/release/backend
     restart: unless-stopped
 
+  react-frontend:
+    build:
+      context: ../sports_hub_react_skeleton
+      dockerfile: Dockerfile
+    container_name: react-frontend
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - rust-backend
+    restart: unless-stopped
+
 volumes:
   postgres_data:
