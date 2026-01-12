@@ -33,7 +33,7 @@ pub fn create_routes(db: Arc<Database>) -> Router {
         .route("/health", get(health_check_handler))
         
         // Authentication routes
-        .route("/users", post(register_handler))
+        .route("/users/registrations", post(register_handler))
         .route("/api/auth/sign_in", post(sign_in_handler))
         .route("/api/auth/sign_out", delete(sign_out_handler))
         
